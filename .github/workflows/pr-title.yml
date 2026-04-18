@@ -1,0 +1,50 @@
+name: PR Title Check (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      require-scope:
+        description: 'Require scope in PR title (e.g., feat(ui): ...)'
+        required: false
+        default: false
+        type: boolean
+      types:
+        description: 'Allowed commit types (newline-separated)'
+        required: false
+        default: |
+          feat
+          fix
+          docs
+          style
+          refactor
+          perf
+          test
+          build
+          ci
+          chore
+          revert
+        type: string
+      subject-pattern:
+        description: 'Regex pattern for subject validation'
+        required: false
+        default: '^[a-z].+$'
+        type: string
+      subject-pattern-error:
+        description: 'Error message when subject pattern fails'
+        required: false
+        default: 'Subject must start with lowercase letter.'
+        type: string
+
+jobs:
+  check-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          requireScope: ${{ inputs.require-scope }}
+          types: ${{ inputs.types }}
+          subjectPattern: ${{ inputs.subject-pattern }}
+          subjectPatternError: ${{ inputs.subject-pattern-error }}
